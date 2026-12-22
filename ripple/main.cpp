@@ -17,7 +17,7 @@ vecs rest;
 scalars height;
 scalars envelope;
 
-// ripple/speed is declared in snippets.lua instead.
+// ripple/speed is declared in snippets.lua.
 Params::ScalarParam amplitude;
 
 void buildSheet()
@@ -53,25 +53,25 @@ int main(int argc, char** argv)
 
     buildSheet();
 
-    // bounded, so the Tuner draws a slider. Press A to open it, Ctrl+S to save.
+    // it has bounds, so the Tuner shows a slider. Press A to open it, Ctrl+S to save.
     amplitude = Params::Add("ripple/amplitude", 0.18, 0.0, 0.5);
 
-    // Wrapping any polyscope quantity makes it a primitive the deck can put
-    // on its own slide.
+    // Any polyscope quantity can become a primitive, and the deck can then show
+    // it on its own slide.
     auto field = AddPolyscopeQuantity(
         sheet->pc->addVertexScalarQuantity("height", Vec::Zero((int)rest.size())));
     field->q->setColorMap("coolwarm");
 
-    // MeshScalarField takes vertex scalars and holds them. It adds an intro
-    // that fades the surface into the colour map, then grows the field.
+    // MeshScalarField keeps a copy of the vertex values. Its intro first changes
+    // the surface color to the color map, then shows the field.
     auto profile = MeshScalarField::Add(sheet, "envelope", envelope, "viridis");
-    profile->color_split = 0.4;   // how much of the intro is the colour fade
+    profile->color_split = 0.4;   // part of the intro used for the color change
 
     sheet->pc->setSurfaceColor(glm::vec3(0.93f, 0.90f, 0.86f));
     sheet->pc->setMaterial("wax");
 
-    // The loop and the upload stay compiled. The wave's shape is a snippet
-    // section, re-read on save.
+    // The loop and the upload are compiled C++. The shape of the wave is a snippet
+    // section, read again when you save the file.
     sheet->updater = [field](TimeObject) {
         auto wave = Snippet::fn<scalar(scalar)>("wave", 0.0);   // once per frame
 
@@ -84,11 +84,11 @@ int main(int argc, char** argv)
         sheet->updateMesh(V);
 
         field->q->updateData(Vec::Map(height.data(), (int)height.size()));
-        // polyscope rescales to the data unless the range is set
+        // without a fixed range, polyscope adapts the colors to the data
         field->q->setMapRange({-0.25, 0.25});
     };
 
-    // the names deck.yaml places with `object:`
+    // the names that deck.yaml uses with `object:`
     deck.registerObject("sheet", sheet);
     deck.registerObject("height", field);
     deck.registerObject("envelope", profile);

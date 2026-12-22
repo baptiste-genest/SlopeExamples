@@ -1,5 +1,5 @@
-// The scene, the motion and the shading are all in spheres.frag, and every
-// number it reads is declared in deck.yaml, so there is nothing to do in C++.
+// The scene, the motion and the shading are all in spheres.frag, and deck.yaml
+// declares every number that it uses, so there is no C++ code to write.
 //
 //   ./spheres --project_path spheres
 #include "slope.h"

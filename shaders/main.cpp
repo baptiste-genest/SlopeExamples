@@ -1,5 +1,5 @@
-// Three shaders with no code behind them. Each .frag is a whole picture, their
-// inputs are declared in deck.yaml, and snippets.lua supplies the sources.
+// Three shaders, with no C++ code. Each .frag draws a whole picture, deck.yaml
+// declares their inputs, and snippets.lua gives the sources.
 //
 //   ./shaders --project_path shaders
 #include "slope.h"

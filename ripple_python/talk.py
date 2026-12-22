@@ -12,7 +12,7 @@ N = 128
 deck = slope.DeckLoader()
 deck.init("ripple", "deck.yaml")
 
-# a (N+1) x (N+1) grid over [-1, 1]^2, two triangles per cell
+# a (N+1) x (N+1) grid on [-1, 1]^2, with two triangles in each cell
 x = np.linspace(-1.0, 1.0, N + 1)
 X, Y = np.meshgrid(x, x)
 rest = np.column_stack([X.ravel(), Y.ravel(), np.zeros(X.size)])
@@ -24,21 +24,21 @@ F = np.concatenate([np.column_stack([a, b, c]), np.column_stack([a, c, d])])
 sheet = slope.Mesh.Add(rest, F)
 r2 = np.sum(rest[:, :2] ** 2, axis=1)
 
-# bounded, so the Tuner draws a slider. Press A to open it, Ctrl+S to save.
+# it has bounds, so the Tuner shows a slider. Press A to open it, Ctrl+S to save.
 amplitude = slope.Params.Add("ripple/amplitude", 0.18, 0.0, 0.5)
 
-# wrapping any polyscope quantity makes it a primitive the deck can put on its
-# own slide
+# any polyscope quantity can become a primitive, and the deck can then show it on
+# its own slide
 height = sheet.pc.add_vertex_scalar_quantity("height", np.zeros(len(rest), dtype=np.float32))
 height.set_color_map("coolwarm")
-# polyscope rescales to the data unless the range is set
+# without a fixed range, polyscope adapts the colors to the data
 height.set_map_range((-0.25, 0.25))
 field = slope.AddPolyscopeQuantity(height)
 
-# MeshScalarField takes vertex scalars and holds them. It adds an intro that
-# fades the surface into the colour map, then grows the field.
+# MeshScalarField keeps a copy of the vertex values. Its intro first changes the
+# surface color to the color map, then shows the field.
 profile = slope.MeshScalarField.Add(sheet, "envelope", np.exp(-1.5 * r2), "viridis")
-profile.color_split = 0.4  # how much of the intro is the colour fade
+profile.color_split = 0.4  # part of the intro used for the color change
 
 sheet.pc.set_color(psb.glm_vec3(0.93, 0.90, 0.86))
 sheet.pc.set_material("wax")
@@ -46,7 +46,7 @@ sheet.pc.set_material("wax")
 
 def ripple(t):
     wave = slope.Snippet.fn("wave", 1, 0.0)  # once per frame
-    # one call per vertex, looped in C++ rather than in Python
+    # one call for each vertex, and the loop runs in C++, not in Python
     h = float(amplitude) * wave.map(r2)
     sheet.updateMesh(np.column_stack([rest[:, 0], rest[:, 1], h]))
     field.update(h)
@@ -54,7 +54,7 @@ def ripple(t):
 
 sheet.updater = ripple
 
-# the names deck.yaml places with `object:`
+# the names that deck.yaml uses with `object:`
 deck.registerObject("sheet", sheet)
 deck.registerObject("height", field)
 deck.registerObject("envelope", profile)

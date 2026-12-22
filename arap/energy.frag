@@ -1,19 +1,19 @@
 // The energy after each sweep.
 //
-// main.cpp writes E_k/E_0 into the array uniform below every frame, so this
-// plot shows what the solver just measured.
+// At each frame, main.cpp writes E_k/E_0 in the array uniform below, so this
+// plot shows the last values of the solver.
 #include <plot2d.glsl>
 #include <sdf.glsl>
 
-uniform float energies[16];    // written by Shader::set(name, vector)
-uniform int   energies_count;  // how many values it holds, set by slope
+uniform float energies[16];    // set by Shader::set(name, vector)
+uniform int   energies_count;  // number of values in it, set by slope
 uniform float max_sweeps;
 
 const float DECADES = 3.0;
 const float LN10    = 2.302585;
 
 const vec3 PAGE  = vec3(1.000, 1.000, 1.000);
-const vec3 INK   = vec3(0.165, 0.200, 0.251);   // the colours commands.tex defines
+const vec3 INK   = vec3(0.165, 0.200, 0.251);   // the colors defined in commands.tex
 const vec3 LINE  = vec3(0.353, 0.420, 0.522);
 const vec3 NOW   = vec3(0.886, 0.447, 0.357);
 

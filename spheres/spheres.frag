@@ -1,17 +1,17 @@
-// Any number of spheres over a floor, rearranged at every step of the deck.
-// main.cpp is four lines: the scene, the motion and the shading are all here.
-// Every uniform below is declared in deck.yaml, which makes it a knob in the
-// Tuner (key A).
+// Any number of spheres above a floor, with a new arrangement at each step of the
+// deck. The scene, the motion and the shading are all in this file, so main.cpp
+// has only four lines. Every uniform below is declared in deck.yaml, so you can
+// change it in the Tuner (key A).
 
 #include <camera.glsl>
 
 uniform int   count;       // how many spheres
-uniform float radius;      // their radius, before the per-index jitter
-uniform float spread;      // radius of the shell they sit on
+uniform float radius;      // their radius, before a small change for each sphere
+uniform float spread;      // radius of the sphere they are placed on
 uniform float floor_z;     // height of the ground
-uniform float wobble;      // how far each one strays from its place
-uniform float speed;       // how fast it strays
-uniform float shade;       // how dark a shadow is, 1 being black
+uniform float wobble;      // how far each one moves from its place
+uniform float speed;       // how fast it moves
+uniform float shade;       // darkness of a shadow, 1 is black
 uniform vec3  sun;
 
 uniform vec4 c_warm;
@@ -72,15 +72,15 @@ vec3 poseHelix(int i, float t) {
 vec4 sphereAt(int i) {
     float t = iTime * speed;
 
-    // the weight of each of the deck's keyframes. slope replaces the name with
-    // its slide index when it compiles the shader, so nothing is bound here.
+    // the weight of each keyframe of the deck. slope replaces the name with the
+    // slide index when it compiles the shader, so no uniform is needed here.
     float w_cloud = duringKeyframe("cloud");
     float w_ring  = duringKeyframe("ring");
     float w_rain  = duringKeyframe("rain");
     float w_helix = duringKeyframe("helix");
 
-    // two neighbouring weights sum to 1, so this blends the two arrangements
-    // the deck is between. Before the first keyframe every weight is 0.
+    // the sum of two neighbour weights is 1, so this mixes the two arrangements
+    // around the current slide. Before the first keyframe, every weight is 0.
     float sum = w_cloud + w_ring + w_rain + w_helix;
     vec3 c;
     if (sum < 1e-4)
@@ -148,8 +148,8 @@ vec3 skyColor(vec3 rd) {
 }
 
 void main() {
-    // the ray polyscope would trace through this fragment, so the usual camera
-    // controls navigate the scene and a saved view frames it
+    // the ray that polyscope gives for this fragment, so the usual camera controls
+    // move in the scene, and a saved view sets the view
     vec3 ro, rd;
     polyscopeRay(ro, rd);
 

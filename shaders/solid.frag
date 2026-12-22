@@ -1,7 +1,7 @@
-// raymarch.glsl calls sceneSDF, so a shader including it must define one.
+// raymarch.glsl calls sceneSDF, so a shader that includes it must define it.
 //
-// The ray comes from polyscope, so this sits in the 3D scene. The mouse orbits
-// it and a saved camera view frames it. Polyscope's world is z up.
+// The ray comes from polyscope, so this shader is part of the 3D scene. The mouse
+// turns around it, and a saved camera view sets the view. In polyscope, z is up.
 #include <sdf.glsl>
 #include <camera.glsl>
 #include <raymarch.glsl>
@@ -23,7 +23,7 @@ void main()
     polyscopeRay(ro, rd);
 
     vec3 pos;
-    // alpha 0 where nothing was hit, so the 3D scene shows through
+    // alpha is 0 where the ray hits nothing, so the 3D scene is visible there
     if (!marchScene(ro, rd, pos)) {
         fragColor = vec4(0.0);
         return;

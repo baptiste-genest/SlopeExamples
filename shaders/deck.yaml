@@ -1,20 +1,20 @@
-# Six frames over three fragment shaders. Each .frag draws the picture, this
-# file declares what goes into it, and snippets.lua supplies the two sources the
-# first one needs.
+# Six frames that use three fragment shaders. Each .frag draws the picture, this
+# file declares its inputs, and snippets.lua gives the two sources that the first
+# shader needs.
 #
-# All of it is hot-reloaded. Editing a shader, a uniform or a section takes
-# effect on the next frame.
+# All these files are reloaded when you save them. A change to a shader, a
+# uniform or a section appears on the next frame.
 
 commands: commands.tex
 snippets: snippets.lua
 
-# Each panel is a named group, expanded by writing its name on its own in a
-# frame. A uniform declared with a type becomes a tunable parameter named after
-# the item, so these are fx/freq, sdf2/blend and so on. A bare name is fed by
-# the snippet section already called that.
+# Each panel is a named group. Write its name on a line of a frame to insert it.
+# A uniform declared with a type becomes a parameter that you can tune, and its
+# name starts with the name of the item, such as fx/freq or sdf2/blend. A name
+# without a type takes its value from the snippet section with the same name.
 
-# `view:` says which part of the plane the shader draws, which is what makes its
-# points addressable from outside, and `id:` names that space for `follow:`.
+# `view:` gives the part of the plane that the shader draws, so other items can
+# refer to its points. `id:` gives a name to this space, for `follow:`.
 wave_panel:
   - shader: waves.frag
     id: fx
@@ -40,9 +40,9 @@ shape_panel:
       - bands: {type: float, default: 90.0, min: 10.0, max: 200.0}
       - phase: {type: vec3,  default: [0.0, 0.33, 0.67]}
 
-# No `view:` on this one. It takes its ray from polyscope, so it lives in the 3D
-# scene, the camera item frames it and the mouse orbits it. It is drawn full
-# screen at the window's own resolution.
+# This one has no `view:`. It gets its ray from polyscope, so it is part of the
+# 3D scene. The camera item sets the view, and the mouse turns around it. It is
+# drawn on the whole screen, at the resolution of the window.
 solid_panel:
   - shader: solid.frag
     id: sdf3
@@ -76,7 +76,7 @@ slides:
 
   - frame:
       - wave_panel
-      # the shader reads this mark by name and eases the contours in
+      # the shader uses this keyframe by name to fade the contours in
       - keyframe: contours
       - latex: The deck's keyframes reach the shader too.
         at: kf_say
@@ -85,8 +85,8 @@ slides:
         at: kf_note
     same_title: true
 
-  # `follow:` puts a label on a point of the shader's world space. The name is a
-  # snippet section, read in the referential of the item called fx.
+  # `follow:` puts a label on a point of the shader space. The name is a snippet
+  # section, and its value is read in the space of the item called fx.
   - frame:
       - wave_panel
       - latex: '\textcolor{white}{\textbf{a}}'
@@ -102,7 +102,7 @@ slides:
         at: src_note
     same_title: true
 
-  # A new subject, so this frame declares its own title.
+  # A new subject, so this frame has its own title.
   - frame:
       - shape_panel
       - title: A distance field
@@ -115,8 +115,8 @@ slides:
       - latex: '\textcolor{faint}{white is the zero set, the rings are constant distance}'
         at: sdf2_hint
 
-  # Items are drawn in the order they are listed, so a full screen shader has to
-  # come before the text that sits on it. Listing it after would cover the title.
+  # Items are drawn in the order of the list, so a full screen shader must come
+  # before the text on top of it. Otherwise it would hide the title.
   - frame:
       - camera: scene
       - solid_panel

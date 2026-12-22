@@ -1,7 +1,7 @@
 #pragma once
 // As-rigid-as-possible surface deformation (Sorkine & Alexa, 2007).
 //
-// Plain Eigen, with no slope in it. main.cpp presents it.
+// Only Eigen, without slope. main.cpp shows it in the slides.
 #include <Eigen/Dense>
 #include <Eigen/Sparse>
 #include <vector>

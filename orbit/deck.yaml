@@ -1,30 +1,32 @@
-# Two frames, and no C++ behind them. The geometry lives in snippets.lua and is
-# named here by section. `surface:` samples a vec2 -> vec3 callable, `curve:` a
-# scalar -> vec3 one, and `point:` rides a section returning three numbers.
+# Two frames, with no C++ code. The geometry is written in snippets.lua, and this
+# file uses it by section name. `surface:` samples a function from vec2 to vec3,
+# `curve:` a function from a number to vec3, and `point:` uses a section that
+# returns three numbers.
 #
-# A `- step` brings in what follows it on the next click, scene objects as well
-# as text. One frame covers the clicks that build one scene.
+# The items after a `- step` appear on the next click, for 3D objects and for
+# text. One frame contains all the clicks that build one scene.
 #
-# Both files are hot-reloaded.
+# Both files are reloaded when you save them.
 #
-# There is no `camera:` item, so polyscope frames the scene itself. Press C to
-# save a view as views/scene.json and add `- camera: scene` to use it.
+# There is no `camera:` item, so polyscope chooses the view. Press C to save a
+# view in views/scene.json, then add `- camera: scene` to use it.
 
 commands: commands.tex
 snippets: snippets.lua
 
-# Any top level list beside the slides is a named group, expanded wherever its
-# name appears on its own in a frame. It is built once and the same primitives
-# are re-added afterwards. A group cannot contain a `- step`.
+# A list at the top level, next to the slides, is a named group. When a frame
+# contains its name on a line, slope inserts the group there. The group is built
+# once, and the same primitives are used again each time. A group cannot contain
+# a `- step`.
 
 # `closed: true` joins the last node back to the first
 orbit_ring:
   - curve: ring
     closed: true
 
-# A group can hold several items, so the moon and its label travel together.
-# `follow:` places an item on a moving value, shifted by `offset:`, instead of at
-# a label.
+# A group can contain several items, so the moon and its label move together.
+# `follow:` places an item on a moving point, plus `offset:`, instead of on a
+# label.
 the_moon:
   - point: moon
     radius: 0.07
@@ -32,8 +34,9 @@ the_moon:
     follow: moon
     offset: [0.06, -0.06]
 
-# added to the first step of every frame, and built once, so the planet holds
-# still across a slide change. `closed: [true, false]` welds the u seam.
+# Added to the first step of every frame. It is built only once, so the planet
+# does not move when the slide changes. `closed: [true, false]` closes the
+# surface along u.
 template:
   - surface: planet
     closed: [true, false]
@@ -46,8 +49,8 @@ slides:
         at: planet_say
         id: planet_say
       - step
-      # A step leaves the earlier items up, so a spent line is taken off with
-      # `remove:`. An inline item needs an `id:` before anything can name it.
+      # A step keeps the earlier items on screen, so `remove:` hides a line that is
+      # no longer needed. Other items can use an inline item only through its `id:`.
       - remove: planet_say
       - orbit_ring
       - latex: The orbit is another section, sampled over a segment.
@@ -65,13 +68,14 @@ slides:
       - latex: The label is projected from the same section the point rides.
         at: moon_say
 
-  # A new subject, so a new title. Titles label the groups you can jump between.
+  # A new subject needs a new title. Each title starts a group of slides that you
+  # can jump to.
   - frame:
       - orbit_ring
       - the_moon
       - title: Following the deck
         at: TOP
-      # the `tilt` section weighs this mark
+      # the `tilt` section uses this keyframe
       - keyframe: tilted
       - latex: The snippet asks for this frame by name.
         at: tilt_say

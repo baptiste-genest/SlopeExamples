@@ -1,15 +1,16 @@
 # As-rigid-as-possible surface deformation (Sorkine & Alexa, 2007).
 #
-# Plain numpy and scipy, with no slope in it. talk.py presents it.
+# Only numpy and scipy, without slope. talk.py shows it in the slides.
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import splu
 
 
 def rotations(S):
-    # Newton's iteration gives the orthogonal factor U V^T of S = U s V^T, and
-    # R = V U^T is its transpose. It runs on the 9 entries, each an array of one
-    # value per vertex, which numpy does much faster than a batched SVD.
+    # The Newton iteration gives the orthogonal factor U V^T of S = U s V^T, and
+    # R = V U^T is its transpose. It works on the 9 entries, and each entry is an
+    # array with one value for each vertex. numpy does this much faster than an
+    # SVD of each matrix.
     a, b, c, d, e, f, g, h, i = S.reshape(-1, 9).T
     scale = a * a + b * b + c * c + d * d + e * e + f * f + g * g + h * h + i * i
     det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
@@ -21,7 +22,7 @@ def rotations(S):
         X[k][hard] = 0.0
     for _ in range(6):
         a, b, c, d, e, f, g, h, i = X
-        # the inverse transpose is the cofactor matrix over the determinant
+        # the inverse transpose is the cofactor matrix divided by the determinant
         C = [e * i - f * h, f * g - d * i, d * h - e * g,
              c * h - b * i, a * i - c * g, b * g - a * h,
              b * f - c * e, c * d - a * f, a * e - b * d]
@@ -31,8 +32,8 @@ def rotations(S):
         gamma = (nc / nx) ** 0.25
         X = [0.5 * (gamma * x + y / (gamma * det)) for x, y in zip(X, C)]
     R = np.stack(X, axis=1).reshape(-1, 3, 3).swapaxes(1, 2)
-    # reflections and degenerate rings go through the SVD, a reflection turned
-    # into the closest rotation
+    # reflections and degenerate rings use the SVD, and a reflection becomes the
+    # closest rotation
     if hard.any():
         U, _, Vt = np.linalg.svd(S[hard])
         V = np.swapaxes(Vt, 1, 2)
@@ -46,7 +47,7 @@ class Solver:
         self.P0 = np.asarray(P0, dtype=float)
         n = len(self.P0)
 
-        # cotangent weights, half the cotangent of each opposite angle
+        # cotangent weights, half of the cotangent of each opposite angle
         I, J, W = [], [], []
         for k in range(3):
             a, b, c = F[:, k], F[:, (k + 1) % 3], F[:, (k + 2) % 3]
@@ -57,12 +58,12 @@ class Solver:
         w.sum_duplicates()
         w = w + w.T
 
-        # every directed edge i -> j once, the one-ring of i
+        # each directed edge i -> j once, so the edges from i give the one-ring of i
         w = w.tocoo()
         self.i, self.j, self.w = w.row, w.col, w.data
         self.e0 = self.P0[self.i] - self.P0[self.j]
         self.we0 = 0.5 * self.w[:, None] * self.e0
-        # sums over the one-ring of each vertex, as one sparse product
+        # the sums over the one-ring of each vertex, done as one sparse product
         self.ring_sum = sp.csr_matrix((np.ones(len(self.i)), (self.i, np.arange(len(self.i)))), shape=(n, len(self.i)))
 
         L = sp.diags(np.asarray(w.sum(axis=1)).ravel()) - w
@@ -72,10 +73,11 @@ class Solver:
         self.free = np.flatnonzero(~imposed)
         self.fixed = np.flatnonzero(imposed)
         self.Lfc = L[self.free][:, self.fixed]
-        # factored once, each global step is a back-substitution
+        # factored once, so each global step is only a back-substitution
         self.solve_free = splu(L[self.free][:, self.free].tocsc()).solve
 
-        # R_i leaves the sum over the ring of i, so half of each global step is fixed
+        # R_i can go out of the sum over the ring of i, so half of each global step
+        # does not change
         self.ring_e0 = self.ring_sum @ self.we0
         self.R = np.tile(np.eye(3), (n, 1, 1))
 

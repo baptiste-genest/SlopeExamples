@@ -1,15 +1,16 @@
-# One frame, one arrangement of the spheres per step.
+# One frame, with one arrangement of the spheres at each step.
 #
-# Every uniform declared here becomes a tunable. Open the Tuner (key A), drag
-# it, and save with Ctrl+S into views/params.json.
+# You can change every uniform declared here. Open the Tuner (key A), drag the
+# slider, and press Ctrl+S to save it in views/params.json.
 #
-# The shader reads the weight of each keyframe with duringKeyframe(<name>) and
-# blends the arrangements with them, so the spheres travel between them.
+# The shader gets the weight of each keyframe with duringKeyframe(<name>), and
+# mixes the arrangements with these weights, so the spheres move from one
+# arrangement to the next.
 
 slides:
   - frame:
-      # the shader traces polyscope's rays, so the usual camera controls work
-      # and views/scene.json holds the framing (press C to overwrite it)
+      # the shader traces the rays of polyscope, so the usual camera controls
+      # work, and views/scene.json keeps the view (press C to replace it)
       - camera: scene
       - shader: spheres.frag
         id: scene
@@ -19,7 +20,7 @@ slides:
           - count:     {type: int,   default: 16,   min: 1,    max: 128}
           - radius:    {type: float, default: 0.20, min: 0.05, max: 0.60}
           - spread:    {type: float, default: 0.85, min: 0.20, max: 2.00}
-          # the world is z up, and slope fits the scene in the unit box
+          # z is up, and slope scales the scene to fit in the unit box
           - floor_z:   {type: float, default: -1.10, min: -3.00, max: 0.00}
           - wobble:    {type: float, default: 0.26, min: 0.00, max: 0.80}
           - speed:     {type: float, default: 0.55, min: 0.00, max: 3.00}

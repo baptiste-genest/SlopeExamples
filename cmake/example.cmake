@@ -1,6 +1,7 @@
 # Builds one example. The manifest, the snippets and the shaders are listed as
-# sources so they show up in the IDE beside the code, marked header-only so
-# nothing compiles them. CONFIGURE_DEPENDS re-globs when a file is added.
+# sources, so the IDE shows them next to the code. They are marked as headers, so
+# the compiler does not read them. With CONFIGURE_DEPENDS, CMake finds the new
+# files when you add one.
 function(slope_example name)
     file(GLOB code   CONFIGURE_DEPENDS "*.cpp" "*.h")
     file(GLOB assets CONFIGURE_DEPENDS "*.yaml" "*.lua" "*.frag" "*.glsl" "*.tex")

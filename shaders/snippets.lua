@@ -1,5 +1,5 @@
--- The two sources. Each returns a vec2, which deck.yaml feeds to the uniform of
--- the same name and also uses to place a label on that point of the shader.
+-- The two sources. Each one returns a vec2. deck.yaml gives it to the uniform
+-- with the same name, and also places a label on this point of the shader.
 
 --- src_a
 local a = t.from_begin * 2

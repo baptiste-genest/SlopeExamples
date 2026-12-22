@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build (if needed) and run one example.
+# Builds one example if needed, then runs it.
 #
 #   ./run.sh spheres            present it
 #   ./run.sh spheres --export   render every slide and write a pdf
@@ -12,6 +12,7 @@ shift
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 
-# --project_path points at the sources, so deck.yaml and the shaders reload
-# while the program runs and the Tuner saves back into the repo
+# --project_path gives the folder of the sources, so deck.yaml and the shaders
+# are reloaded while the program runs, and the Tuner saves its values in the
+# repository
 ./build/"$example"/"$example" --project_path "$example" "$@"

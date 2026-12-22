@@ -1,4 +1,4 @@
-// A deck with no code in it. Every slide is written in deck.yaml.
+// A deck with no C++ code. All the slides are written in deck.yaml.
 //
 //   ./hello --project_path hello
 #include "slope.h"

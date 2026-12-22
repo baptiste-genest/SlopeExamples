@@ -9,7 +9,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(slope)
 include(example)
 
-# one directory per example, each an executable linking slope, easiest first
+# one directory for each example, from the easiest to the hardest. Each one is
+# an executable linked with slope.
 add_subdirectory(hello)
 add_subdirectory(orbit)
 add_subdirectory(shaders)

@@ -1,4 +1,5 @@
-// Angle brackets find slope's shader stdlib. The uniforms are in deck.yaml.
+// Angle brackets include files of the slope shader library. The uniforms are
+// declared in deck.yaml.
 #include <sdf.glsl>
 #include <colormap.glsl>
 
@@ -15,12 +16,12 @@ float scene(vec2 p)
 
 void main()
 {
-    // iWorld() is the point of the `view:` region under this fragment
+    // iWorld() is the point of the `view:` region at this fragment
     vec2 p = iWorld();
     float d = scene(p);
 
-    // cosinePalette tunes a whole scheme from four vec3s. `phase` is a uniform,
-    // so the Tuner drives it.
+    // cosinePalette makes a whole color scheme from four vec3. `phase` is a
+    // uniform, so you can change it in the Tuner.
     vec3 col = cosinePalette(signedRemap(d, 0.6),
                              vec3(0.5), vec3(0.5), vec3(1.0), phase);
     col *= 0.88 + 0.12 * cos(bands * d);

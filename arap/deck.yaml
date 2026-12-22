@@ -1,19 +1,20 @@
-# Seven frames. Each frame lists what is on screen, and slope keeps the items
-# two consecutive frames have in common, so there are no ids, no `replace:` and
-# no `remove:` here. `same_title` reuses the previous frame's title.
+# Seven frames. Each frame lists the items on screen, and slope keeps the items
+# that two frames in a row have in common. So this file has no ids, no
+# `replace:` and no `remove:`. `same_title` keeps the title of the previous
+# frame.
 #
-# main.cpp registers three groups of objects, so a frame can name `bunny`,
-# `bunny_field` or `one_ring` and get all their objects.
+# main.cpp registers three groups of objects. A frame can write `bunny`,
+# `bunny_field` or `one_ring` to show all the objects of a group.
 #
-# Label names are prefixed by their frame, so moving a line on one slide leaves
-# the one on the next slide alone. Ctrl+click to select, Ctrl+S to save the
-# position into views/<label>.pos.
+# Each label name starts with the name of its frame, so when you move a line on
+# one slide, the line on the next slide does not move. Ctrl+click an item to
+# select it, and press Ctrl+S to save its position in views/<label>.pos.
 #
-# A camera cuts unless `fly: true` is set, which is why every view change below
-# asks for the flight. The first one cuts.
+# Without `fly: true`, the camera jumps to the new view. So every view change
+# below has `fly: true`, except the first one.
 #
-# The keyframe names are read elsewhere. snippets.lua uses them for the pull and
-# the sweep count, and star.frag for its rotation.
+# Other files use the keyframe names. snippets.lua uses them for the pull and the
+# number of sweeps, and star.frag for its rotation.
 
 snippets: snippets.lua
 
@@ -46,8 +47,8 @@ slides:
         at: pin_note_2
     same_title: true
 
-  # `follow:` reads a placer registered in main.cpp and re-projects it every
-  # frame, so p^0 and p stay on their markers while the ear moves.
+  # `follow:` uses a placer registered in main.cpp and projects it again at each
+  # frame, so p^0 and p stay on their markers when the ear moves.
   - frame:
       - camera: scene
         fly: true
@@ -76,7 +77,7 @@ slides:
         at: star_shad
         resolution: [620, 460]
         uniforms:
-          - turn            # both bound to snippets.lua sections
+          - turn            # both values come from snippets.lua sections
           - fit
       - latex: one ring, in 2D
         at: local_title

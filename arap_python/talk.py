@@ -1,8 +1,8 @@
 # As-rigid-as-possible deformation, presented with slope, from Python.
 #
-# The same talk as ../arap, written in Python. The solve is in arap.py, the
+# The same talk as ../arap, written in Python. The solver is in arap.py, the
 # slides in deck.yaml, the timing in snippets.lua, and the two panels are
-# shaders. Saving this file or arap.py reloads the running slides.
+# shaders. When you save this file or arap.py, slope reloads the slides.
 #
 #   pip install "slope-slides>=0.3.1" scipy
 #   python talk.py
@@ -14,14 +14,15 @@ from arap import Solver
 
 MAX_SWEEPS = 10
 
-# the point the ear is pulled to. snippets.lua says how far along we are.
+# the point where the ear is pulled. snippets.lua gives the progress.
 PULL = np.array([0.34, 0.13, -0.05])
 
 deck = slope.DeckLoader()
 deck.init("arap", "deck.yaml")
 
 
-# the obj is y up and slope is z up. Also centre the bunny in the unit box.
+# y is up in the obj file and z is up in slope. The bunny is also centered in
+# the unit box.
 def load_bunny():
     mesh = slope.Mesh.Add("bunny.obj", False)
     mesh.normalize()
@@ -43,7 +44,8 @@ solver = Solver(P0, F, np.append(pinned, handle))
 state = {"P": P0.copy(), "curve": np.ones(1), "last": None}
 
 
-# the energy is only plotted before the "live" keyframe, so dragging skips it
+# the energy is plotted only before the "live" keyframe, so it is not computed
+# when you drag the handle
 def solve(goal, sweeps, plot=True):
     P = P0.copy()
     P[handle] = goal
@@ -59,7 +61,8 @@ def solve(goal, sweeps, plot=True):
         state["curve"] = np.array(curve) / max(curve[0], 1e-12)
 
 
-# the vertex whose one-ring turns the most, on the side the camera sees
+# the vertex with the largest rotation of its one-ring, on the side that the
+# camera shows
 solve(P0[handle] + PULL, 6)
 angle = solver.rotation_angles()
 towards_camera = np.array([2.05, -2.15, 1.05])
@@ -69,7 +72,7 @@ seen = (np.linalg.norm(P0 - P0[handle], axis=1) >= 0.06) & \
 ring_v = int(np.flatnonzero(seen)[np.argmax(angle[seen])])
 ring_js = set(solver.neighbours(ring_v).tolist())
 
-# the talk writes the goal until the "live" keyframe, the gizmo after it
+# the talk sets the goal before the "live" keyframe, and the gizmo sets it after
 grab = slope.Params.AddVec("arap/handle", P0[handle] + PULL)
 live_sweeps = slope.Params.AddInt("arap/sweeps", 4, 0, MAX_SWEEPS).show(slope.Params.Visible.Panel)
 
@@ -103,7 +106,8 @@ def deform(t):
         grab.set(P0[handle] + PULL)
 
     goal, sweeps = target(t), sweep_count(t)
-    # the updater runs every frame, so only re-solve when an input changed
+    # the updater runs at each frame, so it solves again only when an input
+    # changed
     key = (tuple(goal), sweeps)
     if key != state["last"]:
         state["last"] = key
@@ -115,8 +119,8 @@ def deform(t):
 mesh.updater = deform
 
 
-# polyscope numbers edges in the order the faces first mention them, so walking
-# the faces the same way gives the index of each edge
+# polyscope numbers the edges in the order of their first face, so this loop
+# reads the faces in the same order to get the index of each edge
 def ring_edges():
     seen, on = set(), []
     for f in F:
@@ -145,11 +149,12 @@ grip.pc.set_color(psb.glm_vec3(0.886, 0.447, 0.357))
 rest_grip = slope.Point.Add(P0[handle], 0.016)
 rest_grip.pc.set_color(psb.glm_vec3(0.482, 0.545, 0.639))
 
-# deck.yaml's "follow:" reads these, and slope re-projects them every frame
+# "follow:" in deck.yaml uses these, and slope projects them again at each frame
 deck.registerPlacer("rest_point", lambda: slope.WorldToScreen(P0[handle]))
 deck.registerPlacer("target_point", lambda: slope.WorldToScreen(grab.value))
 
-# the frames name one of these three groups instead of listing objects
+# the frames use the name of one of these three groups, instead of a list of
+# objects
 bunny = slope.PrimitiveGroup()
 bunny << mesh << pins << grip << rest_grip
 bunny_field = slope.PrimitiveGroup()

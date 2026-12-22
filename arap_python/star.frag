@@ -1,7 +1,7 @@
 // The local step, on one cell, in 2D.
 //
-// turn and fit are declared in deck.yaml and computed in snippets.lua. Editing
-// either file changes the panel on the next frame, with no rebuild.
+// turn and fit are declared in deck.yaml and computed in snippets.lua. A change
+// to one of these files appears on the next frame, with no new build.
 #include <sdf.glsl>
 
 uniform float turn;

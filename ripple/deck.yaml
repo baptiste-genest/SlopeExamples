@@ -1,22 +1,22 @@
-# Five frames over the three objects main.cpp registers.
+# Five frames that use the three objects registered in main.cpp.
 #
-# An object stays on screen as long as consecutive frames keep asking for it.
-# `sheet` is on all five, so it goes in the template instead of being repeated.
+# An object stays on screen while the next frames contain it. `sheet` is in all
+# five frames, so it is in the template, and it is written only once.
 #
-# This file and snippets.lua are hot-reloaded. Editing main.cpp needs a
-# rebuild.
+# This file and snippets.lua are reloaded when you save them. A change to
+# main.cpp needs a new build.
 
 commands: commands.tex
 snippets: snippets.lua
 
-# added to the first step of every frame, and built once, so the sheet holds
-# still across a slide change instead of fading out and back in
+# Added to the first step of every frame. It is built only once, so the sheet
+# does not move when the slide changes, and it does not fade out and in again.
 template:
   - object: sheet
 
 slides:
   - frame:
-      # loads views/scene.json, press C to overwrite it
+      # loads views/scene.json, press C to replace it
       - camera: scene
       - title: A mesh from C++
         at: TOP
@@ -26,8 +26,8 @@ slides:
       - latex: Its updater runs on every frame it is on screen.
         at: mesh_note
 
-  # A new subject, so a new title. `height` is a wrapped polyscope quantity, so
-  # it can arrive a slide after the mesh it belongs to.
+  # A new subject needs a new title. `height` is a polyscope quantity made into a
+  # primitive, so it can appear one slide after its mesh.
   - frame:
       - object: height
       - title: Two ways to show a field
@@ -38,8 +38,8 @@ slides:
       - latex: That works for every quantity, and it appears as it is.
         at: field_note
 
-  # `envelope` is a MeshScalarField. Dropping `height` is what takes it off the
-  # slide, so the two are seen one after the other.
+  # `envelope` is a MeshScalarField. This frame does not contain `height`, so
+  # `height` leaves the slide, and the two fields appear one after the other.
   - frame:
       - object: envelope
       - latex: For a vertex scalar on a mesh there is a dedicated primitive.
