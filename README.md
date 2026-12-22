@@ -14,6 +14,8 @@ Ordered by difficulty, easiest first.
 | [`ripple`](ripple) | the smallest useful C++ side, with a mesh, an updater whose shape is a Lua snippet, and the two ways of showing a scalar field |
 | [`spheres`](spheres) | a whole scene in one fragment shader, animated by the deck's keyframes and tuned while it runs |
 | [`arap`](arap) | as-rigid-as-possible deformation: an Eigen solver, the slides that explain it, and a handle to drag during the talk |
+| [`ripple_python`](ripple_python) | `ripple` written in Python |
+| [`arap_python`](arap_python) | `arap` written in Python, the solver with numpy and scipy |
 
 The first three have nothing in their `main.cpp` beyond the call that starts the
 show. `ripple` is where C++ starts, at about fifty lines. Start at the top.
@@ -51,6 +53,13 @@ Slope needs to be told where the project folder is:
 the sources: `deck.yaml`, the shaders and the snippets are then read from the
 repository, so editing one of them changes the running presentation on the next
 frame, and the Tuner saves back into it.
+
+The Python examples need no build:
+
+```
+pip install "slope-slides>=0.3.1" scipy
+python ripple_python/talk.py
+```
 
 Useful flags: `--export` renders every step and writes a pdf next to the deck
 instead of presenting, `--resolution 1600x900` sets the window size. The full
